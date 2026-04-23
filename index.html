@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mythology Mode — Orion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cinzel+Decorative:wght@400;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #02030a;
+      --text: rgba(245, 248, 255, 0.96);
+      --muted: rgba(209, 220, 255, 0.46);
+      --border: rgba(198, 213, 255, 0.15);
+      --border-hover: rgba(223, 232, 255, 0.55);
+      --accent: rgba(161, 196, 255, 0.95);
+      --gold: rgba(212, 175, 95, 0.9);
+      --gold-dim: rgba(212, 175, 95, 0.35);
+      --sky-1: rgba(48, 80, 164, 0.22);
+      --sky-2: rgba(135, 84, 255, 0.18);
+      --sky-3: rgba(87, 182, 255, 0.12);
+      --aurora-1: rgba(64, 110, 220, 0.14);
+      --aurora-2: rgba(140, 70, 255, 0.12);
+      --aurora-3: rgba(60, 190, 200, 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Crimson Text', Georgia, serif;
+    }
+
+    canvas { display: block; }
+
+    /* ─── Aurora background layers ─── */
+    #app {
+      position: relative;
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 120% 80% at 50% 0%, rgba(20, 36, 80, 0.9), transparent 60%),
+        radial-gradient(ellipse 80% 60% at 20% 100%, rgba(60, 20, 80, 0.6), transparent 50%),
+        radial-gradient(ellipse 80% 60% at 80% 90%, rgba(20, 50, 100, 0.5), transparent 50%),
+        linear-gradient(180deg, #020511 0%, #01030c 50%, #010208 100%);
+      isolation: isolate;
+    }
+
+    /* Aurora curtain layers */
+    #aurora {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .aurora-band {
+      position: absolute;
+      width: 200%;
+      left: -50%;
+      height: 60%;
+      filter: blur(60px);
+      opacity: 0;
+      transform-origin: center top;
+      mix-blend-mode: screen;
+    }
+
+    .aurora-band:nth-child(1) {
+      top: -10%;
+      background: linear-gradient(180deg,
+        transparent 0%,
+        rgba(50, 90, 200, 0.18) 30%,
+        rgba(100, 60, 255, 0.14) 60%,
+        transparent 100%
+      );
+      animation: auroraWave1 18s ease-in-out infinite;
+    }
+
+    .aurora-band:nth-child(2) {
+      top: -5%;
+      background: linear-gradient(180deg,
+        transparent 0%,
+        rgba(40, 180, 180, 0.12) 35%,
+        rgba(80, 100, 255, 0.1) 65%,
+        transparent 100%
+      );
+      animation: auroraWave2 24s ease-in-out infinite 3s;
+    }
+
+    .aurora-band:nth-child(3) {
+      top: 0%;
+      background: linear-gradient(180deg,
+        transparent 0%,
+        rgba(160, 80, 255, 0.1) 40%,
+        rgba(60, 140, 220, 0.08) 70%,
+        transparent 100%
+      );
+      animation: auroraWave3 30s ease-in-out infinite 7s;
+    }
+
+    @keyframes auroraWave1 {
+      0%   { opacity: 0; transform: skewX(-8deg) scaleY(0.7) translateX(-5%); }
+      20%  { opacity: 1; }
+      50%  { opacity: 0.6; transform: skewX(5deg) scaleY(1.1) translateX(4%); }
+      80%  { opacity: 1; }
+      100% { opacity: 0; transform: skewX(-8deg) scaleY(0.7) translateX(-5%); }
+    }
+    @keyframes auroraWave2 {
+      0%   { opacity: 0; transform: skewX(6deg) scaleY(0.9) translateX(6%); }
+      25%  { opacity: 0.8; }
+      60%  { opacity: 0.5; transform: skewX(-4deg) scaleY(1.2) translateX(-5%); }
+      85%  { opacity: 0.9; }
+      100% { opacity: 0; transform: skewX(6deg) scaleY(0.9) translateX(6%); }
+    }
+    @keyframes auroraWave3 {
+      0%   { opacity: 0; transform: skewX(-3deg) scaleY(0.8) translateX(2%); }
+      30%  { opacity: 0.7; }
+      55%  { opacity: 0.4; transform: skewX(7deg) scaleY(1.0) translateX(-7%); }
+      80%  { opacity: 0.8; }
+      100% { opacity: 0; transform: skewX(-3deg) scaleY(0.8) translateX(2%); }
+    }
+
+    /* Shooting stars canvas */
+    #shootingStars { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+
+    /* Nebula background drifts */
+    #app::before {
+      content: '';
+      position: absolute;
+      inset: -12%;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 26% 30%, var(--sky-2), transparent 24%),
+        radial-gradient(circle at 68% 28%, var(--sky-1), transparent 30%),
+        radial-gradient(circle at 58% 68%, var(--sky-3), transparent 26%);
+      opacity: 0.75;
+      filter: blur(28px);
+      animation: skyDrift 26s ease-in-out infinite alternate;
+      z-index: 1;
+    }
+
+    #app::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at center, transparent 44%, rgba(0,0,0,0.22) 68%, rgba(0,0,0,0.62) 100%);
+      z-index: 3;
+    }
+
+    #starfieldOverlay, #gridOverlay, #vignetteOverlay {
+      position: absolute; inset: 0; pointer-events: none;
+    }
+
+    #starfieldOverlay {
+      z-index: 4;
+      opacity: 0.55;
+      background-image:
+        radial-gradient(circle at 18% 28%, rgba(255,255,255,0.5) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 66% 22%, rgba(199,221,255,0.4) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 78% 74%, rgba(255,255,255,0.35) 0 1px, transparent 1.8px),
+        radial-gradient(circle at 34% 68%, rgba(184,208,255,0.28) 0 1px, transparent 1.8px),
+        radial-gradient(circle at 52% 14%, rgba(255,255,255,0.3) 0 1px, transparent 1.4px),
+        radial-gradient(circle at 88% 44%, rgba(210,225,255,0.25) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 12% 55%, rgba(255,255,255,0.22) 0 1px, transparent 1.5px);
+      background-size: 320px 320px, 420px 420px, 560px 560px, 680px 680px, 240px 240px, 380px 380px, 500px 500px;
+      mix-blend-mode: screen;
+    }
+
+    #gridOverlay {
+      z-index: 4;
+      opacity: 0.07;
+      background:
+        linear-gradient(rgba(176,200,255,0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(176,200,255,0.1) 1px, transparent 1px);
+      background-size: 80px 80px;
+      mask-image: radial-gradient(circle at center, rgba(0,0,0,0.7), transparent 74%);
+    }
+
+    #vignetteOverlay {
+      z-index: 6;
+      background:
+        radial-gradient(circle at center, transparent 42%, rgba(0,0,0,0.12) 65%, rgba(0,0,0,0.58) 100%);
+    }
+
+    /* ─── HUD ─── */
+    #hud {
+      position: absolute; inset: 0;
+      z-index: 7;
+      pointer-events: none;
+    }
+
+    /* ─── Header panel ─── */
+    #headerPanel {
+      position: absolute;
+      top: 22px; left: 22px;
+      width: min(320px, calc(100vw - 44px));
+      padding: 22px 22px 18px;
+      border: 1px solid rgba(212, 175, 95, 0.2);
+      border-radius: 6px;
+      background: linear-gradient(160deg, rgba(8, 12, 28, 0.8), rgba(5, 8, 18, 0.6));
+      box-shadow:
+        0 0 0 1px rgba(212, 175, 95, 0.06),
+        0 24px 60px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(212, 175, 95, 0.08),
+        inset 0 0 40px rgba(100, 120, 255, 0.03);
+      backdrop-filter: blur(24px);
+      overflow: hidden;
+    }
+
+    /* Corner rune ornaments */
+    #headerPanel::before,
+    #headerPanel::after {
+      content: '';
+      position: absolute;
+      width: 14px; height: 14px;
+      border-color: rgba(212, 175, 95, 0.4);
+      border-style: solid;
+    }
+    #headerPanel::before {
+      top: 6px; left: 6px;
+      border-width: 1px 0 0 1px;
+    }
+    #headerPanel::after {
+      bottom: 6px; right: 6px;
+      border-width: 0 1px 1px 0;
+    }
+
+    #eyebrow {
+      font-family: 'Cinzel', serif;
+      font-size: 9px;
+      letter-spacing: 0.42em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+      margin-bottom: 10px;
+    }
+
+    #title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(20px, 3.5vw, 32px);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: 0.04em;
+      color: rgba(230, 235, 255, 0.98);
+      text-shadow: 0 0 30px rgba(130, 160, 255, 0.25), 0 0 80px rgba(100, 120, 255, 0.1);
+      margin-bottom: 12px;
+    }
+
+    .title-divider {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(212, 175, 95, 0.35), transparent);
+      margin: 12px 0;
+    }
+
+    #subtitle {
+      font-family: 'Crimson Text', serif;
+      font-style: italic;
+      font-size: 13px;
+      line-height: 1.65;
+      color: rgba(190, 205, 240, 0.6);
+      max-width: 28ch;
+    }
+
+    /* ─── Lore card (appears on hover/mode) ─── */
+    #loreCard {
+      position: absolute;
+      bottom: 120px; right: 22px;
+      width: min(280px, calc(100vw - 44px));
+      padding: 18px 20px 16px;
+      border: 1px solid rgba(212, 175, 95, 0.15);
+      border-radius: 6px;
+      background: linear-gradient(160deg, rgba(8, 12, 28, 0.82), rgba(4, 6, 16, 0.65));
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4), inset 0 1px 0 rgba(212, 175, 95, 0.06);
+      backdrop-filter: blur(20px);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    #loreCard.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    #loreCard::before {
+      content: '';
+      position: absolute;
+      top: 6px; left: 6px;
+      width: 10px; height: 10px;
+      border-top: 1px solid rgba(212, 175, 95, 0.35);
+      border-left: 1px solid rgba(212, 175, 95, 0.35);
+    }
+    #loreCard::after {
+      content: '';
+      position: absolute;
+      bottom: 6px; right: 6px;
+      width: 10px; height: 10px;
+      border-bottom: 1px solid rgba(212, 175, 95, 0.35);
+      border-right: 1px solid rgba(212, 175, 95, 0.35);
+    }
+
+    #loreTitle {
+      font-family: 'Cinzel', serif;
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+      margin-bottom: 8px;
+    }
+
+    #loreText {
+      font-family: 'Crimson Text', serif;
+      font-style: italic;
+      font-size: 14px;
+      line-height: 1.7;
+      color: rgba(200, 215, 245, 0.72);
+    }
+
+    /* ─── Hover label ─── */
+    #hoverLabel {
+      position: absolute;
+      left: 0; top: 0;
+      pointer-events: none;
+      font-family: 'Cinzel', serif;
+      font-size: 9px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(212, 175, 95, 0.9);
+      white-space: nowrap;
+      opacity: 0;
+      transform: translate3d(-50%, -180%, 0);
+      transition: opacity 0.2s ease;
+      text-shadow: 0 0 12px rgba(212, 175, 95, 0.4);
+      z-index: 8;
+    }
+
+    /* ─── Mode label ─── */
+    #modeLabel {
+      position: absolute;
+      left: 50%;
+      bottom: 110px;
+      transform: translateX(-50%);
+      pointer-events: none;
+      font-family: 'Cinzel', serif;
+      font-size: 10px;
+      letter-spacing: 0.36em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.6s ease, color 0.6s ease;
+      text-shadow: 0 0 20px rgba(255,255,255,0.15);
+      z-index: 8;
+    }
+
+    /* ─── Mode switcher ─── */
+    #modeSwitcher {
+      position: absolute;
+      left: 50%; bottom: 24px;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 0;
+      justify-content: center;
+      z-index: 8;
+      padding: 6px;
+      border: 1px solid rgba(212, 175, 95, 0.18);
+      border-radius: 6px;
+      background: linear-gradient(180deg, rgba(8, 14, 30, 0.88), rgba(5, 9, 20, 0.72));
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 1px 0 rgba(212, 175, 95, 0.06);
+      backdrop-filter: blur(24px);
+      overflow: hidden;
+    }
+
+    .mode-button {
+      appearance: none;
+      background: transparent;
+      color: rgba(180, 195, 230, 0.55);
+      border: none;
+      border-right: 1px solid rgba(212, 175, 95, 0.12);
+      padding: 12px 18px;
+      min-width: 90px;
+      cursor: pointer;
+      font-family: 'Cinzel', serif;
+      font-size: 9px;
+      font-weight: 400;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      transition: color 0.35s ease, background 0.35s ease;
+      position: relative;
+      pointer-events: auto;
+    }
+
+    .mode-button:last-child { border-right: none; }
+
+    .mode-button .btn-icon {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 4px;
+      opacity: 0.5;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      line-height: 1;
+    }
+
+    .mode-button:hover {
+      color: rgba(212, 175, 95, 0.9);
+      background: rgba(212, 175, 95, 0.04);
+    }
+    .mode-button:hover .btn-icon {
+      opacity: 0.85;
+      transform: translateY(-1px);
+    }
+
+    .mode-button.active {
+      color: rgba(212, 175, 95, 0.95);
+      background: linear-gradient(180deg, rgba(212, 175, 95, 0.08), rgba(212, 175, 95, 0.03));
+    }
+    .mode-button.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 20%; right: 20%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(212, 175, 95, 0.6), transparent);
+    }
+    .mode-button.active .btn-icon {
+      opacity: 1;
+    }
+
+    /* ─── Coordinate display ─── */
+    #coordDisplay {
+      position: absolute;
+      bottom: 92px; left: 22px;
+      font-family: 'Cinzel', serif;
+      font-size: 8px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(180, 195, 230, 0.28);
+      pointer-events: none;
+      z-index: 8;
+      transition: color 0.5s ease;
+    }
+
+    /* ─── Mode title overlay ─── */
+    #modeTitleOverlay {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      pointer-events: none;
+      z-index: 8;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    #modeTitleOverlay.flash {
+      animation: titleFlash 1.8s ease forwards;
+    }
+    @keyframes titleFlash {
+      0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.95); }
+      12%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      70%  { opacity: 1; }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.03); }
+    }
+    #modeTitleOverlay .overlay-eyebrow {
+      font-family: 'Cinzel', serif;
+      font-size: 9px;
+      letter-spacing: 0.5em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+      margin-bottom: 8px;
+    }
+    #modeTitleOverlay .overlay-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(28px, 5vw, 52px);
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      color: rgba(230, 235, 255, 0.95);
+      text-shadow: 0 0 40px rgba(130, 160, 255, 0.4), 0 0 120px rgba(100, 120, 255, 0.15);
+      line-height: 1;
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 640px) {
+      #headerPanel { top: 14px; left: 14px; width: calc(100vw - 28px); }
+      #modeSwitcher { width: min(98vw, 380px); bottom: 16px; }
+      .mode-button { min-width: 64px; padding: 10px 10px; font-size: 8px; }
+      #loreCard { display: none; }
+      #modeLabel { bottom: 120px; }
+    }
+
+    @keyframes skyDrift {
+      from { transform: scale(1.04) translate3d(-2%, -1.5%, 0); }
+      to   { transform: scale(1.12) translate3d(2%, 1.5%, 0); }
+    }
+
+    /* Gold glow pulse for active mode */
+    @keyframes goldPulse {
+      0%, 100% { box-shadow: 0 0 0 1px rgba(212, 175, 95, 0.06), 0 24px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(212, 175, 95, 0.08); }
+      50%       { box-shadow: 0 0 0 1px rgba(212, 175, 95, 0.14), 0 24px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(212, 175, 95, 0.14), 0 0 30px rgba(212, 175, 95, 0.05); }
+    }
+    #headerPanel { animation: goldPulse 6s ease-in-out infinite; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="aurora">
+      <div class="aurora-band"></div>
+      <div class="aurora-band"></div>
+      <div class="aurora-band"></div>
+    </div>
+    <canvas id="shootingStars"></canvas>
+    <div id="starfieldOverlay"></div>
+    <div id="gridOverlay"></div>
+
+    <div id="hud">
+      <div id="headerPanel">
+        <p id="eyebrow">✦ Celestial Archive ✦</p>
+        <h1 id="title">Mythology<br/>Mode</h1>
+        <div class="title-divider"></div>
+        <p id="subtitle">An Orion ritual rendered as stars, story, conflict, orbit, and ash.</p>
+      </div>
+
+      <div id="loreCard">
+        <p id="loreTitle">Lore</p>
+        <p id="loreText"></p>
+      </div>
+
+      <div id="coordDisplay">RA 05h 35m · Dec −05° 23′</div>
+
+      <div id="modeTitleOverlay">
+        <p class="overlay-eyebrow">Now Entering</p>
+        <p class="overlay-title" id="overlayTitleText"></p>
+      </div>
+    </div>
+
+    <div id="hoverLabel"></div>
+    <div id="modeLabel"></div>
+
+    <div id="modeSwitcher" aria-label="Mythology Modes">
+      <button class="mode-button active" data-mode="stars">
+        <span class="btn-icon">✦</span>Stars
+      </button>
+      <button class="mode-button" data-mode="myth">
+        <span class="btn-icon">⚡</span>Myth
+      </button>
+      <button class="mode-button" data-mode="battle">
+        <span class="btn-icon">⚔</span>Battle
+      </button>
+      <button class="mode-button" data-mode="cosmos">
+        <span class="btn-icon">◎</span>Cosmos
+      </button>
+      <button class="mode-button" data-mode="dissolve">
+        <span class="btn-icon">∿</span>Dissolve
+      </button>
+    </div>
+
+    <div id="vignetteOverlay"></div>
+  </div>
+
+  <!-- Shooting stars canvas JS -->
+  <script>
+    (function() {
+      const canvas = document.getElementById('shootingStars');
+      const ctx = canvas.getContext('2d');
+      let W, H;
+
+      function resize() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      const stars = Array.from({ length: 6 }, () => makeShootingStar());
+
+      function makeShootingStar() {
+        const angle = (Math.random() * 30 + 20) * Math.PI / 180; // 20–50 deg downward
+        const speed = 4 + Math.random() * 6;
+        return {
+          x: Math.random() * W * 1.2 - W * 0.1,
+          y: Math.random() * H * 0.5 - H * 0.1,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          length: 80 + Math.random() * 140,
+          alpha: 0,
+          maxAlpha: 0.35 + Math.random() * 0.35,
+          life: 0,
+          maxLife: 60 + Math.random() * 80,
+          delay: Math.random() * 400,
+          active: false
+        };
+      }
+
+      function resetStar(s) {
+        s.x = Math.random() * W * 1.3 - W * 0.15;
+        s.y = Math.random() * H * 0.45 - H * 0.1;
+        const angle = (Math.random() * 30 + 20) * Math.PI / 180;
+        const speed = 5 + Math.random() * 7;
+        s.vx = Math.cos(angle) * speed;
+        s.vy = Math.sin(angle) * speed;
+        s.length = 80 + Math.random() * 140;
+        s.life = 0;
+        s.maxLife = 60 + Math.random() * 80;
+        s.delay = 100 + Math.random() * 600;
+        s.maxAlpha = 0.3 + Math.random() * 0.4;
+        s.alpha = 0;
+        s.active = false;
+      }
+
+      let frame = 0;
+
+      function tick() {
+        ctx.clearRect(0, 0, W, H);
+        frame++;
+
+        for (const s of stars) {
+          if (!s.active) {
+            s.delay--;
+            if (s.delay <= 0) s.active = true;
+            continue;
+          }
+
+          s.life++;
+          s.x += s.vx;
+          s.y += s.vy;
+
+          const t = s.life / s.maxLife;
+          s.alpha = t < 0.15
+            ? (t / 0.15) * s.maxAlpha
+            : t > 0.7
+              ? ((1 - t) / 0.3) * s.maxAlpha
+              : s.maxAlpha;
+
+          const tailX = s.x - s.vx * (s.length / Math.hypot(s.vx, s.vy));
+          const tailY = s.y - s.vy * (s.length / Math.hypot(s.vx, s.vy));
+
+          const grad = ctx.createLinearGradient(tailX, tailY, s.x, s.y);
+          grad.addColorStop(0, `rgba(200,220,255,0)`);
+          grad.addColorStop(0.6, `rgba(210,225,255,${s.alpha * 0.4})`);
+          grad.addColorStop(1, `rgba(230,240,255,${s.alpha})`);
+
+          ctx.beginPath();
+          ctx.moveTo(tailX, tailY);
+          ctx.lineTo(s.x, s.y);
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          // Star tip glow
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, 1.5, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(240,248,255,${s.alpha * 1.2})`;
+          ctx.fill();
+
+          if (s.life >= s.maxLife || s.x > W + 100 || s.y > H + 100) {
+            resetStar(s);
+          }
+        }
+
+        requestAnimationFrame(tick);
+      }
+      tick();
+    })();
+  </script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    (function () {
+      const app = document.getElementById('app');
+      const hoverLabel = document.getElementById('hoverLabel');
+      const modeLabel = document.getElementById('modeLabel');
+      const title = document.getElementById('title');
+      const subtitle = document.getElementById('subtitle');
+      const eyebrow = document.getElementById('eyebrow');
+      const gridOverlay = document.getElementById('gridOverlay');
+      const starfieldOverlay = document.getElementById('starfieldOverlay');
+      const buttons = Array.from(document.querySelectorAll('.mode-button'));
+      const loreCard = document.getElementById('loreCard');
+      const loreText = document.getElementById('loreText');
+      const loreTitle = document.getElementById('loreTitle');
+      const coordDisplay = document.getElementById('coordDisplay');
+      const modeTitleOverlay = document.getElementById('modeTitleOverlay');
+      const overlayTitleText = document.getElementById('overlayTitleText');
+
+      const MODES = { STARS: 'stars', MYTH: 'myth', BATTLE: 'battle', COSMOS: 'cosmos', DISSOLVE: 'dissolve' };
+      const AMBIENT_COUNT = 2200;
+      const CONSTELLATION_COUNT = 40;
+      const SHOCKWAVE_COUNT = 200;
+      const LERP = 0.03;
+      const AMBIENT_BOUNDS = 2.8;
+      const ORION_SCALE = 0.72;
+
+      const lorePhrases = {
+        stars:   { title: 'The Heavens', text: 'Orion the Hunter, placed among the eternal stars by Zeus himself. His form stretches across the winter sky — a monument to mortal greatness.' },
+        myth:    { title: 'The Legend', text: 'Son of Poseidon, Orion walked upon the sea as land. A hunter without equal, he boasted he would slay every creature on earth — until the gods intervened.' },
+        battle:  { title: 'The Conflict', text: 'Artemis, goddess of the hunt, loosed her silver arrow. Whether in anger or grief, the legends disagree. Orion fell, and the dawn wept.' },
+        cosmos:  { title: 'Cosmic Form', text: 'In the vast wheeling dark, Orion becomes pure pattern — his stars now equations, his limbs orbits, his breath the hum of the spheres.' },
+        dissolve:{ title: 'Return to Dust', text: 'Even gods dissolve. The stars drift apart over æons; the constellation unravels back into the infinite. All form is temporary. All fire goes out.' }
+      };
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setClearColor(0x000000, 0);
+      app.appendChild(renderer.domElement);
+      renderer.domElement.style.zIndex = '5';
+      renderer.domElement.style.position = 'absolute';
+      renderer.domElement.style.inset = '0';
+
+      const scene = new THREE.Scene();
+      const backdropGroup = new THREE.Group();
+      const world = new THREE.Group();
+      scene.add(backdropGroup);
+      scene.add(world);
+
+      const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 20);
+      camera.position.z = 5;
+
+      const raycaster = new THREE.Raycaster();
+      raycaster.params.Points.threshold = 0.075;
+      const mouse = new THREE.Vector2(2, 2);
+      const parallaxTarget = new THREE.Vector2();
+      const parallaxCurrent = new THREE.Vector2();
+
+      const namedStars = [
+        { key: 'meissa',     name: 'Meissa',     base: { x: 0.0,  y: 0.7  } },
+        { key: 'betelgeuse', name: 'Betelgeuse', base: { x: -0.3, y: 0.4  } },
+        { key: 'bellatrix',  name: 'Bellatrix',  base: { x: 0.3,  y: 0.4  } },
+        { key: 'mintaka',    name: 'Mintaka',    base: { x: -0.15,y: 0.0  } },
+        { key: 'alnilam',    name: 'Alnilam',    base: { x: 0.0,  y: 0.0  } },
+        { key: 'alnitak',    name: 'Alnitak',    base: { x: 0.15, y: 0.0  } },
+        { key: 'saiph',      name: 'Saiph',      base: { x: -0.2, y: -0.4 } },
+        { key: 'rigel',      name: 'Rigel',      base: { x: 0.3,  y: -0.4 } }
+      ];
+
+      const starIndex = {};
+      namedStars.forEach((star, index) => { star.index = index; starIndex[star.key] = index; });
+
+      const extraStarNames = ['Left Elbow', 'Right Elbow', 'Left Knee', 'Right Knee'];
+      const constellationMeta = [];
+      const constellationCurrent = [];
+      const constellationTarget = [];
+      const constellationVelocity = [];
+      const constellationHome = [];
+      const constellationOrbit = [];
+      const battleEntry = { startedAt: -9999 };
+      const dissolveState = { startedAt: 0, origin: [], drift: [], lastEnd: [], cycleDuration: 8000 };
+
+      function createOffscreenVector() {
+        const side = Math.floor(Math.random() * 4);
+        const spreadX = (Math.random() * 2 - 1) * (camera.right * 1.3);
+        const spreadY = (Math.random() * 2 - 1) * (camera.top * 1.3);
+        const marginX = camera.right + 0.7;
+        const marginY = camera.top + 0.7;
+        if (side === 0) return new THREE.Vector3(-marginX, spreadY, 0);
+        if (side === 1) return new THREE.Vector3(marginX, spreadY, 0);
+        if (side === 2) return new THREE.Vector3(spreadX, marginY, 0);
+        return new THREE.Vector3(spreadX, -marginY, 0);
+      }
+
+      function randomAmbientTarget() {
+        return new THREE.Vector3(
+          (Math.random() * 2 - 1) * camera.right * AMBIENT_BOUNDS,
+          (Math.random() * 2 - 1) * camera.top * AMBIENT_BOUNDS, 0
+        );
+      }
+
+      const ambientParticles = Array.from({ length: AMBIENT_COUNT }, () => ({
+        current: createOffscreenVector(),
+        target: randomAmbientTarget(),
+        velocity: new THREE.Vector3((Math.random()*2-1)*0.00045, (Math.random()*2-1)*0.00045, 0),
+        size: 0.5 + Math.random() * 1.5,
+        alpha: 0.28 + Math.random() * 0.35,
+        flicker: Math.random() * Math.PI * 2,
+        polar: { angle: Math.random() * Math.PI * 2, radius: 0.4 + Math.random() * 2.3, speed: 0.00035 + Math.random() * 0.00045 }
+      }));
+
+      for (let i = 0; i < namedStars.length; i++) {
+        constellationMeta.push({ name: namedStars[i].name, isNamed: true, anchor: i, haloAngle: 0, haloRadius: 0 });
+        constellationCurrent.push(createOffscreenVector());
+        constellationTarget.push(new THREE.Vector3());
+        constellationVelocity.push(new THREE.Vector3((Math.random()*2-1)*0.0012, (Math.random()*2-1)*0.0012, 0));
+        constellationHome.push(new THREE.Vector3());
+        constellationOrbit.push({ ring: i === starIndex.alnilam ? 'center' : (i === starIndex.betelgeuse || i === starIndex.bellatrix || i === starIndex.meissa ? 'inner' : 'outer'), angle: Math.random() * Math.PI * 2, radiusX: 0, radiusY: 0 });
+      }
+      for (let i = 0; i < 4; i++) {
+        constellationMeta.push({ name: extraStarNames[i], isNamed: false, anchor: i < 2 ? starIndex.alnilam : (i === 2 ? starIndex.saiph : starIndex.rigel), haloAngle: Math.random() * Math.PI * 2, haloRadius: 0.03 + Math.random() * 0.04 });
+        constellationCurrent.push(createOffscreenVector());
+        constellationTarget.push(new THREE.Vector3());
+        constellationVelocity.push(new THREE.Vector3((Math.random()*2-1)*0.001, (Math.random()*2-1)*0.001, 0));
+        constellationHome.push(new THREE.Vector3());
+        constellationOrbit.push({ ring: i < 2 ? 'inner' : 'outer', angle: Math.random() * Math.PI * 2, radiusX: 0, radiusY: 0 });
+      }
+      for (let i = namedStars.length + 4; i < CONSTELLATION_COUNT; i++) {
+        constellationMeta.push({ name: 'Orion Trace ' + String(i - namedStars.length - 3).padStart(2, '0'), isNamed: false, anchor: Math.floor(Math.random() * namedStars.length), haloAngle: Math.random() * Math.PI * 2, haloRadius: 0.025 + Math.random() * 0.1 });
+        constellationCurrent.push(createOffscreenVector());
+        constellationTarget.push(new THREE.Vector3());
+        constellationVelocity.push(new THREE.Vector3((Math.random()*2-1)*0.001, (Math.random()*2-1)*0.001, 0));
+        constellationHome.push(new THREE.Vector3());
+        constellationOrbit.push({ ring: Math.random() > 0.55 ? 'outer' : 'inner', angle: Math.random() * Math.PI * 2, radiusX: 0, radiusY: 0 });
+      }
+
+      dissolveState.origin = constellationCurrent.map(v => v.clone());
+      dissolveState.drift = constellationVelocity.map(v => v.clone().normalize().multiplyScalar(0.22 + Math.random() * 0.18));
+      dissolveState.lastEnd = constellationCurrent.map(v => v.clone());
+
+      const ambientGeometry = new THREE.BufferGeometry();
+      const ambientPositions = new Float32Array(AMBIENT_COUNT * 3);
+      const ambientSizes = new Float32Array(AMBIENT_COUNT);
+      const ambientAlphas = new Float32Array(AMBIENT_COUNT);
+      const ambientColors = new Float32Array(AMBIENT_COUNT * 3);
+
+      const constellationGeometry = new THREE.BufferGeometry();
+      const constellationPositions = new Float32Array(CONSTELLATION_COUNT * 3);
+      const constellationSizes = new Float32Array(CONSTELLATION_COUNT);
+      const constellationAlphas = new Float32Array(CONSTELLATION_COUNT);
+      const constellationColors = new Float32Array(CONSTELLATION_COUNT * 3);
+
+      const shockwaveGeometry = new THREE.BufferGeometry();
+      const shockwavePositions = new Float32Array(SHOCKWAVE_COUNT * 3);
+      const shockwaveSizes = new Float32Array(SHOCKWAVE_COUNT);
+      const shockwaveAlphas = new Float32Array(SHOCKWAVE_COUNT);
+      const shockwaveColors = new Float32Array(SHOCKWAVE_COUNT * 3);
+
+      const pointVertexShader = [
+        'attribute float aSize;',
+        'attribute float aAlpha;',
+        'attribute vec3 aColor;',
+        'varying float vAlpha;',
+        'varying vec3 vColor;',
+        'void main() {',
+        '  vAlpha = aAlpha;',
+        '  vColor = aColor;',
+        '  vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);',
+        '  gl_PointSize = aSize;',
+        '  gl_Position = projectionMatrix * mvPosition;',
+        '}'
+      ].join('\n');
+
+      const pointFragmentShader = [
+        'precision mediump float;',
+        'varying float vAlpha;',
+        'varying vec3 vColor;',
+        'void main() {',
+        '  vec2 uv = gl_PointCoord - 0.5;',
+        '  float d = length(uv);',
+        '  float halo = smoothstep(0.52, 0.0, d);',
+        '  float core = smoothstep(0.18, 0.0, d);',
+        '  float alpha = vAlpha * halo;',
+        '  vec3 color = vColor * (halo + core * 0.95);',
+        '  if (alpha <= 0.001) discard;',
+        '  gl_FragColor = vec4(color, alpha);',
+        '}'
+      ].join('\n');
+
+      function createGlowTexture(innerColor, outerColor) {
+        const cv = document.createElement('canvas');
+        cv.width = 256; cv.height = 256;
+        const ctx = cv.getContext('2d');
+        const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+        g.addColorStop(0, innerColor);
+        g.addColorStop(0.22, innerColor);
+        g.addColorStop(0.65, outerColor);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 256, 256);
+        return new THREE.CanvasTexture(cv);
+      }
+
+      const nebulaTextureA = createGlowTexture('rgba(122,168,255,0.95)', 'rgba(122,168,255,0.0)');
+      const nebulaTextureB = createGlowTexture('rgba(173,114,255,0.92)', 'rgba(173,114,255,0.0)');
+      const nebulaTextureC = createGlowTexture('rgba(74,206,255,0.88)', 'rgba(74,206,255,0.0)');
+      const nebulaTextureD = createGlowTexture('rgba(212,175,95,0.7)', 'rgba(212,175,95,0.0)');
+
+      const backdropSprites = [
+        { sprite: new THREE.Sprite(new THREE.SpriteMaterial({ map: nebulaTextureA, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })), baseX: -0.8, baseY: 0.52, scale: 1.8, pulse: 0.8 },
+        { sprite: new THREE.Sprite(new THREE.SpriteMaterial({ map: nebulaTextureB, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })), baseX: 0.94, baseY: 0.18, scale: 1.4, pulse: 1.2 },
+        { sprite: new THREE.Sprite(new THREE.SpriteMaterial({ map: nebulaTextureC, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })), baseX: 0.26, baseY: -0.64, scale: 1.5, pulse: 1.6 },
+        { sprite: new THREE.Sprite(new THREE.SpriteMaterial({ map: nebulaTextureD, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })), baseX: 0.6, baseY: 0.7, scale: 1.1, pulse: 2.1 }
+      ];
+      backdropSprites.forEach(entry => {
+        entry.sprite.position.set(entry.baseX, entry.baseY, -1.4);
+        entry.sprite.scale.set(entry.scale, entry.scale, 1);
+        backdropGroup.add(entry.sprite);
+      });
+
+      ambientGeometry.setAttribute('position', new THREE.BufferAttribute(ambientPositions, 3));
+      ambientGeometry.setAttribute('aSize', new THREE.BufferAttribute(ambientSizes, 1));
+      ambientGeometry.setAttribute('aAlpha', new THREE.BufferAttribute(ambientAlphas, 1));
+      ambientGeometry.setAttribute('aColor', new THREE.BufferAttribute(ambientColors, 3));
+
+      constellationGeometry.setAttribute('position', new THREE.BufferAttribute(constellationPositions, 3));
+      constellationGeometry.setAttribute('aSize', new THREE.BufferAttribute(constellationSizes, 1));
+      constellationGeometry.setAttribute('aAlpha', new THREE.BufferAttribute(constellationAlphas, 1));
+      constellationGeometry.setAttribute('aColor', new THREE.BufferAttribute(constellationColors, 3));
+
+      shockwaveGeometry.setAttribute('position', new THREE.BufferAttribute(shockwavePositions, 3));
+      shockwaveGeometry.setAttribute('aSize', new THREE.BufferAttribute(shockwaveSizes, 1));
+      shockwaveGeometry.setAttribute('aAlpha', new THREE.BufferAttribute(shockwaveAlphas, 1));
+      shockwaveGeometry.setAttribute('aColor', new THREE.BufferAttribute(shockwaveColors, 3));
+
+      const ambientMaterial = new THREE.ShaderMaterial({ vertexShader: pointVertexShader, fragmentShader: pointFragmentShader, transparent: true, depthWrite: false, blending: THREE.NormalBlending });
+      const constellationMaterial = new THREE.ShaderMaterial({ vertexShader: pointVertexShader, fragmentShader: pointFragmentShader, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+      const shockwaveMaterial = new THREE.ShaderMaterial({ vertexShader: pointVertexShader, fragmentShader: pointFragmentShader, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+
+      const ambientPoints = new THREE.Points(ambientGeometry, ambientMaterial);
+      const constellationPoints = new THREE.Points(constellationGeometry, constellationMaterial);
+      const shockwavePoints = new THREE.Points(shockwaveGeometry, shockwaveMaterial);
+      world.add(ambientPoints);
+      world.add(constellationPoints);
+      world.add(shockwavePoints);
+
+      const lineMaterial = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.25, vertexColors: true, blending: THREE.AdditiveBlending, depthWrite: false });
+      let lineGeometry = new THREE.BufferGeometry();
+      const lineSegments = new THREE.LineSegments(lineGeometry, lineMaterial);
+      world.add(lineSegments);
+
+      const state = {
+        mode: MODES.STARS, previousMode: MODES.STARS,
+        modeChangedAt: performance.now(),
+        hoverIndex: -1,
+        introStartedAt: performance.now(), introActive: true,
+        lineOpacity: 0, lineTargetOpacity: 0.25,
+        brightnessTarget: 1, brightnessCurrent: 1,
+        dimTarget: 1, dimCurrent: 1,
+        labelText: 'ORION  ·  RA 5h 35m',
+        labelOpacityTarget: 0.92, labelOpacityCurrent: 0,
+        labelColorTarget: 'rgba(212,175,95,0.75)',
+        ambientScatter: 0,
+        cosmosInnerAngle: 0, cosmosOuterAngle: 0,
+        backdropGlow: 0.78
+      };
+
+      function showLore(mode) {
+        const d = lorePhrases[mode];
+        if (!d) { loreCard.classList.remove('visible'); return; }
+        loreTitle.textContent = d.title;
+        loreText.textContent = d.text;
+        loreCard.classList.remove('visible');
+        setTimeout(() => loreCard.classList.add('visible'), 100);
+      }
+
+      function flashModeTitle(name) {
+        overlayTitleText.textContent = name;
+        modeTitleOverlay.classList.remove('flash');
+        void modeTitleOverlay.offsetWidth;
+        modeTitleOverlay.classList.add('flash');
+      }
+
+      function applyTheme(theme) {
+        app.style.setProperty('--sky-1', theme.sky1);
+        app.style.setProperty('--sky-2', theme.sky2);
+        app.style.setProperty('--sky-3', theme.sky3);
+        app.style.setProperty('--accent', theme.accent);
+        app.style.setProperty('--gold', theme.gold || 'rgba(212,175,95,0.9)');
+        title.style.color = theme.title;
+        subtitle.style.color = theme.subtitle;
+        eyebrow.style.color = theme.eyebrow;
+        gridOverlay.style.opacity = theme.gridOpacity;
+        starfieldOverlay.style.opacity = theme.overlayOpacity;
+        coordDisplay.style.color = theme.coord || 'rgba(180,195,230,0.28)';
+        state.backdropGlow = theme.glow;
+        backdropSprites[0].sprite.material.color.set(theme.spriteA);
+        backdropSprites[1].sprite.material.color.set(theme.spriteB);
+        backdropSprites[2].sprite.material.color.set(theme.spriteC);
+        if (backdropSprites[3]) backdropSprites[3].sprite.material.color.set(theme.spriteD || '#d4af5f');
+      }
+
+      const themes = {
+        stars: {
+          sky1: 'rgba(52,96,190,0.22)', sky2: 'rgba(126,96,255,0.18)', sky3: 'rgba(92,186,255,0.12)',
+          accent: 'rgba(171,205,255,0.96)', gold: 'rgba(212,175,95,0.9)',
+          title: 'rgba(230,235,255,0.98)', subtitle: 'rgba(190,208,240,0.62)', eyebrow: 'rgba(212,175,95,0.5)',
+          gridOpacity: '0.07', overlayOpacity: '0.55', glow: 0.76,
+          spriteA: '#85a9ff', spriteB: '#8c68ff', spriteC: '#57b9ff', spriteD: '#d4af5f',
+          coord: 'rgba(180,195,230,0.28)'
+        },
+        myth: {
+          sky1: 'rgba(88,84,188,0.2)', sky2: 'rgba(172,120,255,0.22)', sky3: 'rgba(118,198,255,0.11)',
+          accent: 'rgba(214,231,255,0.96)', gold: 'rgba(220,195,120,0.9)',
+          title: 'rgba(248,242,255,0.98)', subtitle: 'rgba(218,205,245,0.65)', eyebrow: 'rgba(220,195,120,0.5)',
+          gridOpacity: '0.06', overlayOpacity: '0.46', glow: 0.9,
+          spriteA: '#9b9cff', spriteB: '#b075ff', spriteC: '#7bc8ff', spriteD: '#dcb875',
+          coord: 'rgba(190,178,240,0.3)'
+        },
+        battle: {
+          sky1: 'rgba(164,88,58,0.22)', sky2: 'rgba(255,146,82,0.18)', sky3: 'rgba(161,109,255,0.08)',
+          accent: 'rgba(255,223,192,0.96)', gold: 'rgba(255,180,80,0.9)',
+          title: 'rgba(255,240,225,0.98)', subtitle: 'rgba(255,210,180,0.65)', eyebrow: 'rgba(255,180,100,0.55)',
+          gridOpacity: '0.05', overlayOpacity: '0.42', glow: 1.05,
+          spriteA: '#ffb578', spriteB: '#ff8b5f', spriteC: '#b178ff', spriteD: '#ff9955',
+          coord: 'rgba(240,180,130,0.32)'
+        },
+        cosmos: {
+          sky1: 'rgba(103,72,255,0.22)', sky2: 'rgba(197,136,255,0.22)', sky3: 'rgba(133,212,255,0.14)',
+          accent: 'rgba(210,181,255,0.98)', gold: 'rgba(200,160,255,0.9)',
+          title: 'rgba(238,226,255,0.98)', subtitle: 'rgba(210,188,252,0.7)', eyebrow: 'rgba(200,160,255,0.5)',
+          gridOpacity: '0.12', overlayOpacity: '0.56', glow: 1.14,
+          spriteA: '#9a8cff', spriteB: '#d38bff', spriteC: '#8ad6ff', spriteD: '#c89aff',
+          coord: 'rgba(200,175,255,0.32)'
+        },
+        dissolve: {
+          sky1: 'rgba(78,90,124,0.16)', sky2: 'rgba(124,136,176,0.14)', sky3: 'rgba(93,112,144,0.1)',
+          accent: 'rgba(214,220,235,0.8)', gold: 'rgba(180,185,200,0.7)',
+          title: 'rgba(228,233,245,0.85)', subtitle: 'rgba(170,182,208,0.58)', eyebrow: 'rgba(168,178,198,0.45)',
+          gridOpacity: '0.03', overlayOpacity: '0.32', glow: 0.54,
+          spriteA: '#778cb3', spriteB: '#8b92b8', spriteC: '#6da3be', spriteD: '#9098b8',
+          coord: 'rgba(160,170,195,0.22)'
+        }
+      };
+
+      function updateModeLabel(text, opacity, color) {
+        state.labelText = text;
+        state.labelOpacityTarget = opacity;
+        state.labelColorTarget = color || 'rgba(212,175,95,0.75)';
+      }
+
+      function syncModeButtons() {
+        buttons.forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+      }
+
+      function setCameraBounds() {
+        const aspect = window.innerWidth / window.innerHeight;
+        camera.left = -aspect; camera.right = aspect;
+        camera.top = 1; camera.bottom = -1;
+        camera.updateProjectionMatrix();
+      }
+
+      function normalizedToWorld(nx, ny) { return new THREE.Vector3(nx * camera.right * ORION_SCALE, ny * ORION_SCALE, 0); }
+      function interpolate(a, b, t) { return a + (b - a) * t; }
+      function pointOnSegment(a, b, t) { return new THREE.Vector3(interpolate(a.x,b.x,t), interpolate(a.y,b.y,t), 0); }
+      function offsetPoint(point, angle, distance) { return new THREE.Vector3(point.x + Math.cos(angle) * distance * camera.right, point.y + Math.sin(angle) * distance, 0); }
+
+      function startDissolveCycle(now) {
+        dissolveState.startedAt = now;
+        dissolveState.origin = constellationCurrent.map(v => v.clone());
+        dissolveState.lastEnd = constellationCurrent.map(v => v.clone());
+      }
+
+      function applyMode(mode) {
+        state.previousMode = state.mode;
+        state.mode = mode;
+        state.modeChangedAt = performance.now();
+        state.ambientScatter = mode === MODES.MYTH ? 1.0 : 0.0;
+        state.lineTargetOpacity = mode === MODES.BATTLE ? 0.4 : (mode === MODES.COSMOS ? 0.16 : (mode === MODES.DISSOLVE ? 0.0 : 0.25));
+        state.dimTarget = mode === MODES.DISSOLVE ? 0.4 : 1.0;
+        state.brightnessTarget = mode === MODES.COSMOS ? 1.1 : 1.0;
+
+        if (mode === MODES.BATTLE) battleEntry.startedAt = state.modeChangedAt;
+        if (mode === MODES.DISSOLVE) startDissolveCycle(state.modeChangedAt);
+
+        const modeData = {
+          stars:   { label: 'ORION  ·  RA 5h 35m', opacity: 0.92, color: 'rgba(212,175,95,0.75)', overlay: 'The Stars' },
+          myth:    { label: 'ORION  ·  The Hunter', opacity: 0.95, color: 'rgba(220,195,120,0.8)', overlay: 'The Myth' },
+          battle:  { label: 'ORION  ·  The Battle', opacity: 0.95, color: 'rgba(255,190,140,0.9)', overlay: 'The Battle' },
+          cosmos:  { label: 'ORION  ·  Cosmic Form', opacity: 0.95, color: 'rgba(200,160,255,0.85)', overlay: 'The Cosmos' },
+          dissolve:{ label: 'ORION  ·  Returning to Dust', opacity: 0.85, color: 'rgba(200,205,220,0.7)', overlay: 'The Dissolution' }
+        };
+
+        const d = modeData[mode];
+        if (d) {
+          updateModeLabel(d.label, d.opacity, d.color);
+          flashModeTitle(d.overlay);
+        }
+
+        applyTheme(themes[mode]);
+        showLore(mode);
+        syncModeButtons();
+      }
+
+      buttons.forEach(button => {
+        button.addEventListener('click', () => applyMode(button.dataset.mode));
+      });
+
+      function getStarsLayout() {
+        const points = [];
+        namedStars.forEach(star => { points[star.index] = normalizedToWorld(star.base.x, star.base.y); });
+        const ls = points[starIndex.betelgeuse], rs = points[starIndex.bellatrix];
+        const lh = points[starIndex.mintaka], rh = points[starIndex.alnitak];
+        const t = points[starIndex.alnilam], lf = points[starIndex.saiph], rf = points[starIndex.rigel];
+        points[8] = pointOnSegment(ls, lh, 0.56);
+        points[9] = pointOnSegment(rs, rh, 0.56);
+        points[10] = pointOnSegment(t, lf, 0.62);
+        points[11] = pointOnSegment(t, rf, 0.62);
+        for (let i = 12; i < CONSTELLATION_COUNT; i++) {
+          const meta = constellationMeta[i];
+          points[i] = offsetPoint(points[meta.anchor], meta.haloAngle, meta.haloRadius * 0.7);
+        }
+        return points;
+      }
+
+      function getMythLayout() {
+        const points = [];
+        points[starIndex.meissa] = normalizedToWorld(0.0, 0.72);
+        points[starIndex.betelgeuse] = normalizedToWorld(-0.24, 0.38);
+        points[starIndex.bellatrix] = normalizedToWorld(0.24, 0.38);
+        points[starIndex.mintaka] = normalizedToWorld(-0.45, 0.08);
+        points[starIndex.alnilam] = normalizedToWorld(0.0, 0.02);
+        points[starIndex.alnitak] = normalizedToWorld(0.48, 0.15);
+        points[starIndex.saiph] = normalizedToWorld(-0.16, -0.56);
+        points[starIndex.rigel] = normalizedToWorld(0.18, -0.56);
+        points[8] = normalizedToWorld(-0.38, 0.22);
+        points[9] = normalizedToWorld(0.36, 0.25);
+        points[10] = normalizedToWorld(-0.08, -0.28);
+        points[11] = normalizedToWorld(0.1, -0.28);
+        for (let i = 12; i < CONSTELLATION_COUNT; i++) {
+          const meta = constellationMeta[i];
+          points[i] = offsetPoint(points[meta.anchor], meta.haloAngle + 0.5, meta.haloRadius * 0.88);
+        }
+        return points;
+      }
+
+      function getBattleLayout() {
+        const points = [];
+        points[starIndex.meissa] = normalizedToWorld(0.12, 0.65);
+        points[starIndex.betelgeuse] = normalizedToWorld(-0.22, 0.5);
+        points[starIndex.bellatrix] = normalizedToWorld(0.22, 0.34);
+        points[starIndex.mintaka] = normalizedToWorld(-0.05, 0.16);
+        points[starIndex.alnilam] = normalizedToWorld(0.08, -0.02);
+        points[starIndex.alnitak] = normalizedToWorld(0.34, 0.1);
+        points[starIndex.saiph] = normalizedToWorld(-0.28, -0.52);
+        points[starIndex.rigel] = normalizedToWorld(0.3, -0.38);
+        points[8] = normalizedToWorld(-0.28, 0.32);
+        points[9] = normalizedToWorld(0.28, 0.24);
+        points[10] = normalizedToWorld(-0.08, -0.18);
+        points[11] = normalizedToWorld(0.18, -0.18);
+        for (let i = 12; i < CONSTELLATION_COUNT; i++) {
+          const meta = constellationMeta[i];
+          points[i] = offsetPoint(points[meta.anchor], meta.haloAngle - 0.4, meta.haloRadius * 0.72);
+        }
+        return points;
+      }
+
+      constellationOrbit.forEach((orbit, index) => {
+        orbit.radiusX = (Math.random() * 0.12 - 0.06) * (index < namedStars.length ? 0.35 : 1.0);
+        orbit.radiusY = (Math.random() * 0.1 - 0.05) * (index < namedStars.length ? 0.35 : 1.0);
+      });
+
+      function getCosmosLayout(delta) {
+        state.cosmosInnerAngle += 0.0003 * delta * 60;
+        state.cosmosOuterAngle += -0.0002 * delta * 60;
+        const points = [];
+        points[starIndex.alnilam] = normalizedToWorld(0.0, 0.0);
+        [
+          { index: starIndex.betelgeuse, phase: 0.2, rx: 0.32, ry: 0.18 },
+          { index: starIndex.bellatrix, phase: 2.2, rx: 0.34, ry: 0.16 },
+          { index: starIndex.meissa, phase: 4.4, rx: 0.28, ry: 0.21 }
+        ].forEach(orbit => {
+          const angle = state.cosmosInnerAngle + orbit.phase;
+          points[orbit.index] = normalizedToWorld(Math.cos(angle) * orbit.rx, Math.sin(angle) * orbit.ry);
+        });
+        [
+          { index: starIndex.mintaka, phase: 0.4, rx: 0.6, ry: 0.36 },
+          { index: starIndex.alnitak, phase: 1.8, rx: 0.64, ry: 0.33 },
+          { index: starIndex.saiph, phase: 3.2, rx: 0.58, ry: 0.38 },
+          { index: starIndex.rigel, phase: 5.0, rx: 0.62, ry: 0.34 }
+        ].forEach(orbit => {
+          const angle = state.cosmosOuterAngle + orbit.phase;
+          points[orbit.index] = normalizedToWorld(Math.cos(angle) * orbit.rx, Math.sin(angle) * orbit.ry);
+        });
+        for (let i = 8; i < CONSTELLATION_COUNT; i++) {
+          if (points[i]) continue;
+          const orbit = constellationOrbit[i];
+          if (orbit.ring === 'center') { points[i] = normalizedToWorld(0.0, 0.0); continue; }
+          const angle = orbit.angle + (orbit.ring === 'inner' ? state.cosmosInnerAngle : state.cosmosOuterAngle);
+          const rx = orbit.ring === 'inner' ? 0.38 + orbit.radiusX : 0.68 + orbit.radiusX;
+          const ry = orbit.ring === 'inner' ? 0.24 + orbit.radiusY : 0.4 + orbit.radiusY;
+          points[i] = normalizedToWorld(Math.cos(angle) * rx, Math.sin(angle) * ry);
+        }
+        return points;
+      }
+
+      function getModeLayout(delta) {
+        if (state.mode === MODES.STARS) return getStarsLayout();
+        if (state.mode === MODES.MYTH) return getMythLayout();
+        if (state.mode === MODES.BATTLE) return getBattleLayout();
+        if (state.mode === MODES.COSMOS) return getCosmosLayout(delta);
+        return getStarsLayout();
+      }
+
+      function updateConstellationTargets(now, delta) {
+        if (state.mode !== MODES.DISSOLVE) {
+          const layout = getModeLayout(delta);
+          for (let i = 0; i < CONSTELLATION_COUNT; i++) {
+            constellationHome[i].copy(layout[i]);
+            constellationTarget[i].copy(layout[i]);
+          }
+          return;
+        }
+        const starsLayout = getStarsLayout();
+        const elapsed = now - dissolveState.startedAt;
+        const cycle = elapsed % dissolveState.cycleDuration;
+        if (cycle < 4000) {
+          const dp = cycle / 4000;
+          for (let i = 0; i < CONSTELLATION_COUNT; i++) {
+            constellationTarget[i].copy(dissolveState.origin[i]).addScaledVector(dissolveState.drift[i], dp);
+            constellationHome[i].copy(starsLayout[i]);
+            dissolveState.lastEnd[i].copy(constellationTarget[i]);
+          }
+          updateModeLabel('ORION  ·  Returning to Dust', 0.78, 'rgba(200,205,220,0.7)');
+          state.lineTargetOpacity = 0.0; state.dimTarget = 0.4;
+        } else if (cycle < 5000) {
+          for (let i = 0; i < CONSTELLATION_COUNT; i++) {
+            constellationTarget[i].copy(dissolveState.lastEnd[i]);
+            constellationHome[i].copy(starsLayout[i]);
+          }
+          updateModeLabel('ORION  ·  Returning to Dust', 0.0, 'rgba(200,205,220,0.2)');
+          state.lineTargetOpacity = 0.0; state.dimTarget = 0.4;
+        } else {
+          const reform = (cycle - 5000) / 3000;
+          for (let i = 0; i < CONSTELLATION_COUNT; i++) {
+            constellationTarget[i].copy(dissolveState.lastEnd[i]).lerp(starsLayout[i], reform);
+            constellationHome[i].copy(starsLayout[i]);
+          }
+          updateModeLabel('', 0.0, 'rgba(200,205,220,0.2)');
+          state.lineTargetOpacity = 0.25; state.dimTarget = 1.0;
+        }
+        if (cycle < 80) {
+          dissolveState.origin = constellationCurrent.map(v => v.clone());
+        }
+      }
+
+      function updateAmbientTargets(now, delta) {
+        const time = now * 0.001;
+        const dissolveSlow = state.mode === MODES.DISSOLVE ? 0.08 : 1.0;
+        for (let i = 0; i < AMBIENT_COUNT; i++) {
+          const p = ambientParticles[i];
+          if (state.mode === MODES.COSMOS) {
+            p.polar.angle += 0.0012 * delta * 60;
+            p.polar.radius -= p.polar.speed * delta * 60 * 0.8;
+            if (p.polar.radius < 0.08) { p.polar.radius = 1.9 + Math.random() * 1.3; p.polar.angle = Math.random() * Math.PI * 2; }
+            p.target.set(Math.cos(p.polar.angle) * p.polar.radius * camera.right, Math.sin(p.polar.angle) * p.polar.radius, 0);
+          } else {
+            p.target.addScaledVector(p.velocity, delta * 60 * dissolveSlow);
+            if (state.ambientScatter > 0.001) {
+              const outward = p.target.clone().normalize().multiplyScalar(0.0009 * state.ambientScatter * delta * 60);
+              p.target.add(outward);
+            }
+            if (Math.abs(p.target.x) > camera.right * AMBIENT_BOUNDS) p.target.x *= -0.98;
+            if (Math.abs(p.target.y) > camera.top * AMBIENT_BOUNDS) p.target.y *= -0.98;
+          }
+          p.alphaCurrent = p.alpha * (0.95 + Math.sin(time * 0.6 + p.flicker) * 0.05);
+        }
+        state.ambientScatter *= 0.96;
+      }
+
+      function addLineSegment(positionArray, colorArray, a, b, color) {
+        positionArray.push(a.x, a.y, a.z, b.x, b.y, b.z);
+        colorArray.push(color.r, color.g, color.b, color.r, color.g, color.b);
+      }
+
+      function addEllipse(positionArray, colorArray, radiusX, radiusY, color, segments) {
+        for (let i = 0; i < segments; i++) {
+          const a0 = (i / segments) * Math.PI * 2;
+          const a1 = ((i + 1) / segments) * Math.PI * 2;
+          addLineSegment(positionArray, colorArray, normalizedToWorld(Math.cos(a0) * radiusX, Math.sin(a0) * radiusY), normalizedToWorld(Math.cos(a1) * radiusX, Math.sin(a1) * radiusY), color);
+        }
+      }
+
+      function buildLines(now) {
+        const positions = [], colors = [];
+        const white = new THREE.Color(1, 1, 1);
+        const warm = new THREE.Color(1.0, 0.78, 0.55);
+        const cosmic = new THREE.Color(0.78, 0.67, 1.0);
+        const c = state.mode === MODES.BATTLE ? warm : (state.mode === MODES.COSMOS ? cosmic : white);
+
+        function p(index) { return constellationCurrent[index]; }
+
+        if (state.mode === MODES.STARS || state.mode === MODES.DISSOLVE) {
+          addLineSegment(positions, colors, p(starIndex.meissa), p(starIndex.betelgeuse), c);
+          addLineSegment(positions, colors, p(starIndex.meissa), p(starIndex.bellatrix), c);
+          addLineSegment(positions, colors, p(starIndex.betelgeuse), p(starIndex.mintaka), c);
+          addLineSegment(positions, colors, p(starIndex.mintaka), p(starIndex.alnilam), c);
+          addLineSegment(positions, colors, p(starIndex.alnilam), p(starIndex.alnitak), c);
+          addLineSegment(positions, colors, p(starIndex.mintaka), p(starIndex.saiph), c);
+          addLineSegment(positions, colors, p(starIndex.alnitak), p(starIndex.rigel), c);
+          addLineSegment(positions, colors, p(starIndex.bellatrix), p(starIndex.alnitak), c);
+        } else if (state.mode === MODES.MYTH || state.mode === MODES.BATTLE) {
+          addLineSegment(positions, colors, p(starIndex.betelgeuse), p(starIndex.bellatrix), c);
+          addLineSegment(positions, colors, p(starIndex.betelgeuse), p(8), c);
+          addLineSegment(positions, colors, p(8), p(starIndex.mintaka), c);
+          addLineSegment(positions, colors, p(starIndex.bellatrix), p(9), c);
+          addLineSegment(positions, colors, p(9), p(starIndex.alnitak), c);
+          addLineSegment(positions, colors, p(starIndex.betelgeuse), p(starIndex.alnilam), c);
+          addLineSegment(positions, colors, p(starIndex.bellatrix), p(starIndex.alnilam), c);
+          addLineSegment(positions, colors, p(starIndex.alnilam), p(10), c);
+          addLineSegment(positions, colors, p(10), p(starIndex.saiph), c);
+          addLineSegment(positions, colors, p(starIndex.alnilam), p(11), c);
+          addLineSegment(positions, colors, p(11), p(starIndex.rigel), c);
+          if (state.mode === MODES.MYTH) {
+            const hc = p(starIndex.meissa);
+            const hrx = 0.07 * camera.right, hry = 0.07;
+            for (let i = 0; i < 18; i++) {
+              const a0 = (i / 18) * Math.PI * 2, a1 = ((i + 1) / 18) * Math.PI * 2;
+              addLineSegment(positions, colors, new THREE.Vector3(hc.x + Math.cos(a0)*hrx, hc.y + Math.sin(a0)*hry, 0), new THREE.Vector3(hc.x + Math.cos(a1)*hrx, hc.y + Math.sin(a1)*hry, 0), c);
+            }
+            const bs = p(starIndex.alnitak);
+            addLineSegment(positions, colors, bs, bs.clone().add(new THREE.Vector3(0.34*camera.right, 0.25, 0)), c);
+          } else {
+            addLineSegment(positions, colors, p(starIndex.meissa), p(starIndex.betelgeuse), c);
+          }
+        } else if (state.mode === MODES.COSMOS) {
+          addEllipse(positions, colors, 0.34, 0.18, cosmic, 60);
+          addEllipse(positions, colors, 0.62, 0.36, cosmic, 80);
+          addEllipse(positions, colors, 0.42, 0.26, new THREE.Color(0.43, 0.37, 0.55), 48);
+          addEllipse(positions, colors, 0.72, 0.44, new THREE.Color(0.36, 0.3, 0.5), 64);
+        }
+
+        if (lineGeometry) lineGeometry.dispose();
+        lineGeometry = new THREE.BufferGeometry();
+        lineGeometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        lineGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+        lineSegments.geometry = lineGeometry;
+
+        const sinceEntry = now - battleEntry.startedAt;
+        if (state.mode === MODES.BATTLE && sinceEntry < 700) {
+          lineMaterial.opacity = interpolate(1.0, 0.4, sinceEntry / 700);
+        } else {
+          state.lineOpacity += (state.lineTargetOpacity - state.lineOpacity) * 0.08;
+          lineMaterial.opacity = state.lineOpacity;
+        }
+      }
+
+      function updateShockwave(now) {
+        const elapsed = now - battleEntry.startedAt;
+        const active = state.mode === MODES.BATTLE && elapsed >= 0 && elapsed <= 6000;
+        const baseColor = new THREE.Color(1.0, 0.78, 0.55);
+        for (let i = 0; i < SHOCKWAVE_COUNT; i++) {
+          const stride = i * 3;
+          if (!active) {
+            shockwavePositions[stride] = 0;
+            shockwavePositions[stride+1] = 0;
+            shockwavePositions[stride+2] = 0;
+            shockwaveSizes[i] = 0;
+            shockwaveAlphas[i] = 0;
+            shockwaveColors[stride] = baseColor.r;
+            shockwaveColors[stride+1] = baseColor.g;
+            shockwaveColors[stride+2] = baseColor.b;
+            continue;
+          }
+          const loop = Math.floor(elapsed / 2000);
+          const progress = (elapsed % 2000) / 2000;
+          if (loop >= 3) { shockwaveSizes[i] = 0; shockwaveAlphas[i] = 0; continue; }
+          const angle = (i / SHOCKWAVE_COUNT) * Math.PI * 2;
+          const radius = 0.08 + progress * (0.4 + camera.right * 0.9);
+          const jitter = 0.02 * Math.sin(i * 0.37 + loop * 2.3);
+          shockwavePositions[stride] = Math.cos(angle) * (radius + jitter);
+          shockwavePositions[stride+1] = Math.sin(angle) * (radius * 0.68 + jitter * 0.2);
+          shockwavePositions[stride+2] = 0;
+          shockwaveSizes[i] = 1.4 + Math.sin(progress * Math.PI) * 2.6;
+          shockwaveAlphas[i] = Math.sin(progress * Math.PI) * 0.42;
+          shockwaveColors[stride] = baseColor.r;
+          shockwaveColors[stride+1] = baseColor.g;
+          shockwaveColors[stride+2] = baseColor.b;
+        }
+        shockwaveGeometry.attributes.position.needsUpdate = true;
+        shockwaveGeometry.attributes.aSize.needsUpdate = true;
+        shockwaveGeometry.attributes.aAlpha.needsUpdate = true;
+        shockwaveGeometry.attributes.aColor.needsUpdate = true;
+      }
+
+      function updateHover() {
+        raycaster.setFromCamera(mouse, camera);
+        const intersections = raycaster.intersectObject(constellationPoints);
+        if (intersections.length > 0 && intersections[0].index !== undefined) {
+          state.hoverIndex = intersections[0].index;
+          const point = constellationCurrent[state.hoverIndex].clone();
+          point.project(camera);
+          hoverLabel.textContent = constellationMeta[state.hoverIndex].name;
+          hoverLabel.style.left = ((point.x * 0.5 + 0.5) * window.innerWidth) + 'px';
+          hoverLabel.style.top = ((-point.y * 0.5 + 0.5) * window.innerHeight) + 'px';
+          hoverLabel.style.opacity = '1';
+        } else {
+          state.hoverIndex = -1;
+          hoverLabel.style.opacity = '0';
+        }
+      }
+
+      function updateConstellationGeometry(now) {
+        const time = now * 0.001;
+        state.brightnessCurrent += (state.brightnessTarget - state.brightnessCurrent) * 0.05;
+        state.dimCurrent += (state.dimTarget - state.dimCurrent) * 0.03;
+
+        const baseNamedColor = state.mode === MODES.COSMOS ? new THREE.Color(0.784, 0.667, 1.0) : (state.mode === MODES.BATTLE ? new THREE.Color(1.0, 0.82, 0.62) : new THREE.Color(0.9, 0.93, 1.0));
+        const baseTraceColor = state.mode === MODES.COSMOS ? new THREE.Color(0.72, 0.58, 1.0) : (state.mode === MODES.BATTLE ? new THREE.Color(0.95, 0.78, 0.6) : new THREE.Color(0.85, 0.9, 1.0));
+
+        for (let i = 0; i < CONSTELLATION_COUNT; i++) {
+          constellationCurrent[i].lerp(constellationTarget[i], LERP);
+          const stride = i * 3;
+          constellationPositions[stride] = constellationCurrent[i].x;
+          constellationPositions[stride+1] = constellationCurrent[i].y;
+          constellationPositions[stride+2] = 0;
+          const meta = constellationMeta[i];
+          const pulse = 0.9 + Math.sin(time * 1.3 + i * 0.33) * 0.08;
+          const hoverBoost = i === state.hoverIndex ? 1.55 : 1.0;
+          const baseSize = meta.isNamed ? (state.mode === MODES.COSMOS && i === starIndex.alnilam ? 6.8 : 4.6) : 2.8;
+          constellationSizes[i] = baseSize * pulse * hoverBoost * renderer.getPixelRatio();
+          constellationAlphas[i] = (meta.isNamed ? 0.95 : 0.52) * state.dimCurrent * (i === state.hoverIndex ? 1.0 : 0.88);
+          const color = (meta.isNamed ? baseNamedColor : baseTraceColor).clone().multiplyScalar(state.brightnessCurrent * (i === state.hoverIndex ? 1.25 : 1.0));
+          constellationColors[stride] = color.r;
+          constellationColors[stride+1] = color.g;
+          constellationColors[stride+2] = color.b;
+        }
+
+        constellationGeometry.attributes.position.needsUpdate = true;
+        constellationGeometry.attributes.aSize.needsUpdate = true;
+        constellationGeometry.attributes.aAlpha.needsUpdate = true;
+        constellationGeometry.attributes.aColor.needsUpdate = true;
+      }
+
+      function updateAmbientGeometry(now) {
+        const time = now * 0.001;
+        const isCosmos = state.mode === MODES.COSMOS;
+        const isDissolve = state.mode === MODES.DISSOLVE;
+        const isBattle = state.mode === MODES.BATTLE;
+        const ringWaveActive = isBattle && (now - battleEntry.startedAt) <= 6000;
+
+        for (let i = 0; i < AMBIENT_COUNT; i++) {
+          const particle = ambientParticles[i];
+          particle.current.lerp(particle.target, LERP);
+          const stride = i * 3;
+          ambientPositions[stride] = particle.current.x;
+          ambientPositions[stride+1] = particle.current.y;
+          ambientPositions[stride+2] = 0;
+
+          let alpha = particle.alphaCurrent * state.dimCurrent;
+          let size = particle.size;
+
+          if (ringWaveActive) {
+            const radius = Math.sqrt(particle.current.x*particle.current.x/(camera.right*camera.right) + particle.current.y*particle.current.y);
+            const elapsed = now - battleEntry.startedAt;
+            const progress = (elapsed % 2000) / 2000;
+            const waveRadius = 0.12 + progress * 1.55;
+            const band = Math.max(0, 1 - Math.abs(radius - waveRadius) * 7.0);
+            size += band * 1.1;
+            alpha += band * 0.14;
+          }
+
+          if (isCosmos) size *= 1.05;
+          if (isDissolve) { size *= 0.82; alpha *= 0.8; }
+
+          ambientSizes[i] = size * renderer.getPixelRatio();
+          ambientAlphas[i] = alpha;
+
+          const tint = isCosmos ? new THREE.Color(0.78, 0.67, 1.0) : (isBattle ? new THREE.Color(1.0, 0.82, 0.65) : new THREE.Color(0.84, 0.91, 1.0));
+          const drift = 0.85 + Math.sin(time * 0.7 + particle.flicker) * 0.08;
+          ambientColors[stride] = tint.r * drift;
+          ambientColors[stride+1] = tint.g * drift;
+          ambientColors[stride+2] = tint.b * drift;
+        }
+
+        ambientGeometry.attributes.position.needsUpdate = true;
+        ambientGeometry.attributes.aSize.needsUpdate = true;
+        ambientGeometry.attributes.aAlpha.needsUpdate = true;
+        ambientGeometry.attributes.aColor.needsUpdate = true;
+      }
+
+      function updateLabels() {
+        modeLabel.textContent = state.labelText;
+        state.labelOpacityCurrent += (state.labelOpacityTarget - state.labelOpacityCurrent) * 0.08;
+        modeLabel.style.opacity = state.labelOpacityCurrent.toFixed(3);
+        modeLabel.style.color = state.labelColorTarget;
+      }
+
+      function resize() {
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        setCameraBounds();
+        ambientParticles.forEach(p => {
+          if (Math.abs(p.target.x) > camera.right * AMBIENT_BOUNDS || Math.abs(p.target.y) > camera.top * AMBIENT_BOUNDS) {
+            p.target.copy(randomAmbientTarget());
+          }
+        });
+      }
+
+      function onPointerMove(event) {
+        mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+        mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+        parallaxTarget.set((event.clientX / window.innerWidth - 0.5) * 40, (event.clientY / window.innerHeight - 0.5) * 40);
+      }
+
+      function onPointerLeave() { mouse.set(2, 2); parallaxTarget.set(0, 0); }
+
+      window.addEventListener('resize', resize);
+      window.addEventListener('pointermove', onPointerMove);
+      window.addEventListener('pointerleave', onPointerLeave);
+
+      setCameraBounds();
+      applyMode(MODES.STARS);
+      state.lineOpacity = 0.0;
+      state.labelOpacityCurrent = 0.0;
+
+      let lastTime = performance.now();
+
+      function render(now) {
+        const delta = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+        const t = now * 0.001;
+
+        if (state.introActive && now - state.introStartedAt > 3000) state.introActive = false;
+
+        updateConstellationTargets(now, delta);
+        updateAmbientTargets(now, delta);
+        updateAmbientGeometry(now);
+        updateConstellationGeometry(now);
+        updateShockwave(now);
+        updateHover();
+        updateLabels();
+        buildLines(now);
+
+        parallaxCurrent.lerp(parallaxTarget, 0.05);
+        world.position.x = (parallaxCurrent.x / window.innerWidth) * camera.right * 2;
+        world.position.y = (-parallaxCurrent.y / window.innerHeight) * 2;
+
+        backdropGroup.position.x = world.position.x * 0.28;
+        backdropGroup.position.y = world.position.y * 0.18;
+        backdropGroup.rotation.z = Math.sin(t * 0.08) * 0.04;
+        backdropSprites.forEach((entry, index) => {
+          const drift = t * (0.04 + index * 0.015) + index * 1.7;
+          const scale = entry.scale * (1 + Math.sin(t * (0.17 + index * 0.03) + entry.pulse) * 0.03);
+          entry.sprite.position.x = entry.baseX + Math.cos(drift) * 0.08;
+          entry.sprite.position.y = entry.baseY + Math.sin(drift * 1.3) * 0.06;
+          entry.sprite.scale.set(scale, scale, 1);
+          entry.sprite.material.opacity = state.backdropGlow * (0.22 + index * 0.05 + Math.sin(t * 0.35 + index) * 0.03);
+        });
+
+        renderer.render(scene, camera);
+        requestAnimationFrame(render);
+      }
+
+      resize();
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
